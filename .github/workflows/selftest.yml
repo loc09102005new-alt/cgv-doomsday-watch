@@ -1,0 +1,30 @@
+name: Tự kiểm tra (phim đang chiếu, kênh thử)
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug phim đang chiếu trên CGV"
+        default: "trai-giam-hanh-phuc"
+      dates:
+        description: "Ngày (YYYYMMDD, cách nhau dấu phẩy)"
+        required: true
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra 1 lần
+        env:
+          MOVIE_SLUG: ${{ inputs.slug }}
+          MOVIE_NAME: "TEST (GitHub)"
+          DATES: ${{ inputs.dates }}
+          END_TIME: "2026-12-31T23:59:00+07:00"
+          NTFY_TOPIC: "cgv-test-q8z2kx91mw4p"
+          STATE_FILE: "/tmp/selftest-state.json"
+        run: node check.mjs
