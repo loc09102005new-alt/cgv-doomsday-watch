@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+package.json
+package-lock.json
+wrangler.toml
+src/
+login.sh
+gh-login.sh

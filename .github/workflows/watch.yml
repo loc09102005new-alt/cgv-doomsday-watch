@@ -1,0 +1,32 @@
+name: Theo dõi vé Doomsday – CGV Vincom Mỹ Tho
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # dự phòng: nếu lượt đang chạy bị dừng, lượt mới sẽ tiếp quản
+  workflow_dispatch:
+
+# Chỉ một lượt chạy cùng lúc; lượt mới xếp hàng và chạy ngay khi lượt cũ kết thúc.
+concurrency:
+  group: cgv-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm tra mỗi 5 phút trong ~5 tiếng
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GIT_PERSIST: "1"
+        run: |
+          git config user.name "cgv-watch-bot"
+          git config user.email "cgv-watch-bot@users.noreply.github.com"
+          node check.mjs --loop 330
