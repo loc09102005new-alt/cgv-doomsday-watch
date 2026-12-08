@@ -19,6 +19,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Chẩn đoán kết nối CGV
+        continue-on-error: true
+        run: |
+          curl -s https://api.ipify.org; echo
+          getent hosts www.cgv.vn || true
+          curl -sS -o /dev/null -w "https www: %{http_code} %{time_total}s\n" --max-time 25 https://www.cgv.vn/ || true
+          curl -sS -o /dev/null -w "http www: %{http_code} %{time_total}s\n" --max-time 25 http://www.cgv.vn/ || true
+          curl -sS -o /dev/null -w "static cdn: %{http_code} %{time_total}s\n" --max-time 25 https://static-cgv.vncdn.vn/ || true
       - name: Kiểm tra 1 lần
         env:
           MOVIE_SLUG: ${{ inputs.slug }}
